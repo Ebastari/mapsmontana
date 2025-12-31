@@ -62,6 +62,8 @@
     button.icon-only { width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 50%; box-shadow: none; background: none; }
     button.icon-only:hover { background: rgba(0,0,0,0.05); transform: none; }
 
+
+
     /* Layout */
     .sidebar { width: 0; min-width: 0; background: #fff; box-shadow: var(--shadow-md); transition: width 0.28s ease, min-width 0.28s ease; overflow: hidden; display: flex; flex-direction: column; z-index: 1001; position: relative; }
     .sidebar.open { width: 360px; min-width: 360px; }
@@ -126,6 +128,9 @@
       <h2>Peta Saya</h2>
       <div style="display:flex;gap:8px;align-items:center;">
         <button id="exportBtn" class="secondary" title="Ekspor daftar"><span class="material-icons">upload</span></button>
+        <button id="saveSheetBtn">Simpan ke Sheet</button>
+<button id="loadSheetBtn">Load dari Sheet</button>
+
         <label for="importFile" class="secondary" style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;padding:8px;border-radius:8px;"> <span class="material-icons">download</span>
           <input id="importFile" type="file" accept="application/json" style="display:none;" title="Impor daftar" />
         </label>
@@ -201,8 +206,10 @@
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
 
   <script>
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxxetEsYGkfR7if9wbGEEakqjprsWmE-wG0F-TJaBEPnqVHgCYZ64LxM7Gpw1FDGYng/exec';
+
     // --- Konfigurasi ---
-    const DEFAULT_MAP_ID = "1AfXkKR1-XB4HGOH8xnj08m-RbUMnL8w"; // ganti jika perlu
+    const DEFAULT_MAP_ID = "1dQKoQoawism4kwFKKCQ29LINovYOlAw"; // ganti jika perlu
     const DEFAULT_MAP_TITLE = "Peta Default";
     const DEFAULT_IMAGE_LINK = ""; // kosong secara default
     const MAX_SAVED_MAPS = 30;
@@ -496,6 +503,37 @@
     // --- Utility: auto-close sidebar on mobile when selecting a map already handled above ---
 
     // --- Extra: prevent XSS in user inputs when rendering elsewhere — we escape where needed (escapeHtml)
+    document.getElementById('saveSheetBtn').onclick = async () => {
+  const data = loadSavedMaps();
+  if (!data.length) {
+    alert('Tidak ada data');
+    return;
+  }
+
+  await fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({
+      action: 'save',
+      payload: data
+    })
+  });
+
+  alert('Data tersimpan ke Spreadsheet');
+};
+
+document.getElementById('loadSheetBtn').onclick = async () => {
+  const res = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    headers: {'Content-Type':'application/json'},
+    body: JSON.stringify({ action:'load' })
+  });
+  const data = await res.json();
+  saveMaps(data);
+  renderSavedMaps();
+  alert('Data dimuat dari Spreadsheet');
+};
+
 
   </script>
 </body>
